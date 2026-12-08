@@ -2,6 +2,8 @@
 
 **Siemens S7-1500 · TIA Portal V21 · WinCC Unified · SCL · S7-PLCSIM**
 
+[![Auf Deutsch lesen](https://img.shields.io/badge/%F0%9F%87%A9%F0%9F%87%AA-Deutsch-1f6feb?style=for-the-badge)](README.de.md)
+
 [![Release](https://img.shields.io/badge/version-v1.2.0%20candidate-blue)](RELEASE_NOTES_v1.2.md) ![Scope](https://img.shields.io/badge/scope-software%20simulation-informational) ![Hardware](https://img.shields.io/badge/physical%20cell-not%20tested-lightgrey)
 
 A **software-simulated robotic CNC machine-tending cell**, developed with a Siemens S7-1500 controller and four WinCC Unified operator screens. A supervisory state machine coordinates virtual robot handling and CNC machining, tracks production, and manages controlled stopping, injected faults, and operator-initiated recovery.
