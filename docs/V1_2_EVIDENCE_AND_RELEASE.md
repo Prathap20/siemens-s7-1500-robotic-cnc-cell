@@ -2,7 +2,7 @@
 
 ## Evidence provenance
 
-The December 8, 2026 tests were captured in operator-provided images. A prior local package organized 21 curated screenshots and 242 original screenshots; **no screenshot binaries are added by this branch**. Do not depict generic internet images as project screenshots.
+The December 8, 2026 tests were captured in operator-provided images. A dedicated, checksum-indexed ZIP now contains all **21 curated original screenshots** in the exact repository directory structure, while the separate original archive contains **242 images**. **No screenshot binaries are yet committed to this branch**; see [curated evidence index](../assets/v1.2/README.md). Do not depict generic internet images as project screenshots.
 
 Recommended image locations after privacy review:
 - `assets/v1.2/hmi/`: four completed Runtime screen captures.
@@ -11,7 +11,7 @@ Recommended image locations after privacy review:
 
 ## Engineering archive
 
-The project owner provided `Robotic_CNC_Cell_Final.zap21` (~24.8 MB). A structural archive check found `ProjectInfo.txt` confirming TIA Portal V21 Update 1 and WinCC Unified V21 Update 1. **This is metadata validation only**, not a TIA restore/recompile.
+The project owner provided `Robotic_CNC_Cell_Final.zap21` (~24 MB). An offline ZIP integrity check passed, and `ProjectInfo.txt` confirms TIA Portal V21 Update 1 and WinCC Unified V21 Update 1. See [archive integrity and distribution audit](V1_2_ARCHIVE_AUDIT.md). **This is metadata validation only**, not a TIA restore/recompile.
 
 The archive contains multiple legacy `Backup/*.zap21` entries and other embedded resources. Before publication, review it for unnecessary backups, credentials, personal metadata, and distribution constraints. The repository currently ignores `*.zap21`; the binary is **not included** in this PR.
 
