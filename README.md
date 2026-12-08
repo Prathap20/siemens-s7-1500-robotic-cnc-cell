@@ -1,12 +1,31 @@
 # Robotic CNC Machine Tending Cell — Siemens S7-1500
 
-**Development version:** v1.1 (12 November 2026) — simulation testing documented; **release candidate, not yet independently rebuilt from the final TIA archive**.  
+> **v1.2 update (8 December 2026):** The four-screen WinCC Unified HMI and local S7-PLCSIM V21 functional tests are documented in [v1.2 release notes](RELEASE_NOTES_v1.2.md), [validation report](docs/V1_2_VALIDATION.md), [architecture addendum](docs/V1_2_ARCHITECTURE.md) and [release checklist](docs/V1_2_EVIDENCE_AND_RELEASE.md). This is a **simulation-validated development milestone**, not a released industrial machine. Public evidence screenshots and authoritative final source/archive are still pending review/upload. The historical v1.1 details below are retained for traceability.
+
+**Current documented development milestone:** v1.2 (8 December 2026) — four-screen HMI and local software-simulation validation; image assets/source export/reproducibility checks still outstanding.
+**Previous development milestone:** v1.1 (12 November 2026) — simulation testing documented, retained below.  
 **Published stable baseline:** [v1.0.0](https://github.com/Prathap20/siemens-s7-1500-robotic-cnc-cell/releases/tag/v1.0.0)  
-**Tools:** TIA Portal V21 · CPU 1516-3 PN/DP · SCL · PLCSIM Advanced V8 Update 1 · WinCC Unified PC Runtime
+**v1.2 tools:** TIA Portal V21 Update 1 · S7-1500 CPU 1516-3 PN/DP · SCL · standard S7-PLCSIM V21 · WinCC Unified PC Runtime V21 Update 1. Earlier v1.1 testing used PLCSIM Advanced V8 Update 1.
 
 > **Simulation-only engineering portfolio.** Robot and CNC are simulated FBs; no physical equipment, safety-rated clearance, emergency-stop system, or certified cell has been demonstrated. `RobotClear` is a manual **simulation** permissive.
 
-## What's new in v1.1
+## v1.2 — Four-screen HMI and final simulation verification
+
+The latest locally simulated milestone adds [Production Overview](assets/v1.2/README.md), Automatic Production, Robot Monitoring and CNC Diagnostics, with verified manual and automatic operating sequences. **The screenshots are inventoried, but the image binaries are not yet on this branch.**
+
+| Test | Recorded result |
+|---|---|
+| Automatic target batch | Target 3; batch-good 3; cumulative good 3→6 |
+| Stop After Cycle | Batch stopped at 1/10; cumulative good 6→7 |
+| CNC fault and cell stop | CNC fault 106; cell error 402 |
+| Operator reset | Fault/error cleared; Ready TRUE; rejected count 1 |
+| Manual cycle and button feedback | Cumulative good 7→8; Start button blue→green→blue |
+
+[See v1.2 release notes](RELEASE_NOTES_v1.2.md) · [Validation matrix](docs/V1_2_VALIDATION.md) · [Screenshot index](assets/v1.2/README.md) · [TIA archive audit](docs/V1_2_ARCHIVE_AUDIT.md).
+
+## Historical v1.1 engineering milestone
+
+### What's new in v1.1
 
 Version 1.1 extends the single-cycle cell supervisor with:
 
