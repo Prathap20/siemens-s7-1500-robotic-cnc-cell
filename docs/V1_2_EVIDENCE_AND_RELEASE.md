@@ -2,7 +2,7 @@
 
 ## Evidence provenance
 
-The December 8, 2026 tests were captured in operator-provided images. A dedicated, checksum-indexed ZIP now contains all **21 curated original screenshots** in the exact repository directory structure, while the separate original archive contains **242 images**. **No screenshot binaries are yet committed to this branch**; see [curated evidence index](../assets/v1.2/README.md). Do not depict generic internet images as project screenshots.
+The December 8, 2026 tests were captured in operator-provided images. A dedicated, checksum-indexed ZIP now contains all **21 curated original screenshots** in the exact repository directory structure, while the separate original archive contains **242 images**. **The 21 screenshots and checksum CSV are now committed to this branch**; see [curated evidence index](../assets/v1.2/README.md). Do not depict generic internet images as project screenshots.
 
 Recommended image locations after privacy review:
 - `assets/v1.2/hmi/`: four completed Runtime screen captures.
@@ -24,7 +24,7 @@ The archive contains multiple legacy `Backup/*.zap21` entries and other embedded
 - [x] CNC machining fault 106 propagated to cell error 402.
 - [x] Reset restored Ready and cleared faults; good count preserved.
 - [x] Manual cycle advanced PartsCompleted from 7 to 8, with START button blue → green → blue.
-- [ ] Curated screenshots privately reviewed and committed.
+- [x] 21 curated operator-provided screenshots and checksum CSV committed to the feature branch.
 - [ ] Exact authoritative v1.2 SCL, UDT and DB export attached.
 - [ ] Clean restore and repeated testing on officially supported Siemens OS.
 - [ ] Hardware, safety-related and commissioning acceptance (out of scope).
