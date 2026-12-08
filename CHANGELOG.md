@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — v1.2 four-screen HMI and local simulation validation, 2026-12-08
+
+- Expanded WinCC Unified to four screens with dedicated robot monitoring and CNC diagnostics.
+- Corrected process-value tag bindings, cycle-complete indication, and mouse-driven HMI command events.
+- Validated local S7-PLCSIM V21 automatic batch, Stop After Cycle, Clear Stop, CNC fault 106 / cell error 402 and operator reset.
+- Verified manual single-cycle HMI Busy animation and cumulative good-part counter increase 7 → 8.
+- Added v1.2 release notes, architecture and validation reports.
+- Evidence screenshots, authoritative source export, and final archive publication remain pending separate review.
+
 ## [Unreleased] — v1.1 development, 2026-11-12
 
 ### Added and tested in S7-PLCSIM Advanced
