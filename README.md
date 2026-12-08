@@ -1,8 +1,8 @@
 # Robotic CNC Machine Tending Cell — Siemens S7-1500
 
-> **v1.2 update (8 December 2026):** The four-screen WinCC Unified HMI and local S7-PLCSIM V21 functional tests are documented in [v1.2 release notes](RELEASE_NOTES_v1.2.md), [validation report](docs/V1_2_VALIDATION.md), [architecture addendum](docs/V1_2_ARCHITECTURE.md) and [release checklist](docs/V1_2_EVIDENCE_AND_RELEASE.md). This is a **simulation-validated development milestone**, not a released industrial machine. Public evidence screenshots and authoritative final source/archive are still pending review/upload. The historical v1.1 details below are retained for traceability.
+> **v1.2 update (8 December 2026):** The four-screen WinCC Unified HMI and local S7-PLCSIM V21 functional tests are documented in [v1.2 release notes](RELEASE_NOTES_v1.2.md), [validation report](docs/V1_2_VALIDATION.md), [architecture addendum](docs/V1_2_ARCHITECTURE.md) and [release checklist](docs/V1_2_EVIDENCE_AND_RELEASE.md). This is a **simulation-validated development milestone**, not a released industrial machine. The 21 evidence screenshots are committed; authoritative v1.2 SCL export and independently restored archive remain outstanding. The historical v1.1 details below are retained for traceability.
 
-**Current documented development milestone:** v1.2 (8 December 2026) — four-screen HMI and local software-simulation validation; image assets/source export/reproducibility checks still outstanding.
+**Current documented development milestone:** v1.2 (8 December 2026) — four-screen HMI and local software-simulation validation; image assets committed; authoritative SCL export and independent restore checks outstanding.
 **Previous development milestone:** v1.1 (12 November 2026) — simulation testing documented, retained below.  
 **Published stable baseline:** [v1.0.0](https://github.com/Prathap20/siemens-s7-1500-robotic-cnc-cell/releases/tag/v1.0.0)  
 **v1.2 tools:** TIA Portal V21 Update 1 · S7-1500 CPU 1516-3 PN/DP · SCL · standard S7-PLCSIM V21 · WinCC Unified PC Runtime V21 Update 1. Earlier v1.1 testing used PLCSIM Advanced V8 Update 1.
@@ -11,7 +11,7 @@
 
 ## v1.2 — Four-screen HMI and final simulation verification
 
-The latest locally simulated milestone adds [Production Overview](assets/v1.2/README.md), Automatic Production, Robot Monitoring and CNC Diagnostics, with verified manual and automatic operating sequences. **The screenshots are inventoried, but the image binaries are not yet on this branch.**
+The latest locally simulated milestone adds [Production Overview](assets/v1.2/hmi/hmi-01-production-overview.webp), Automatic Production, Robot Monitoring and CNC Diagnostics, with verified manual and automatic operating sequences. **All 21 curated evidence screenshots and their checksum manifest have been committed to this branch.**
 
 | Test | Recorded result |
 |---|---|
