@@ -1,23 +1,31 @@
-# v1.2 — Four-screen WinCC Unified HMI and local simulation
+# v1.2.0 — Four-screen WinCC Unified CNC cell simulation
 
-**Validation date:** 2026-12-08  
-**Status:** Proposed development release (simulation validated; archive restore pending)
+**Validation date:** 8 December 2026  
+**Release scope:** Simulation-validated software milestone. No physical machinery, formal FAT/SAT or safety certification is claimed.
 
-## Changes
-- Expanded the WinCC Unified runtime from two to four HMI screens: Production Overview, Automatic Production, Robot Monitoring and CNC Diagnostics.
-- Fixed robot/CNC numeric process-value bindings, indicator animations and CNC Cycle Complete mapping.
-- Verified manual START CYCLE button color changes with PLC Busy feedback.
-- Corrected mouse interaction on START PRODUCTION and CLEAR STOP buttons.
-- Tested the local engineering environment: TIA Portal V21 Update 1, S7-PLCSIM V21 and WinCC Unified PC Runtime V21 Update 1.
+## Included
 
-## Test highlights
-- New target-three automatic batch: cumulative good **3 → 6**, batch **0 → 3**, target reached, cell ready.
-- Stop After Cycle with target ten: cumulative good **6 → 7**, batch **1/10**, stopped below target.
-- Injected CNC machining fault **106** propagated to cell error **402**, cell state **900**.
-- Operator Reset Fault cleared faults/codes and restored Ready; good parts held at **7**, reject count increased to **1**.
-- Manual single cycle advanced good parts **7 → 8**, START CYCLE button dark blue → green → dark blue, final cell ready without fault.
+- Four WinCC Unified screens: Production Overview, Automatic Production, Robot Monitoring, CNC Diagnostics.
+- Fixed robot/CNC numeric process-value mappings, lamp animations and CycleComplete indication.
+- Manual Start Cycle button color transitions based on `DB_CellTest.Busy`.
+- Mouse interaction corrections to Start Production and Clear Stop operator controls.
+- Local Siemens TIA Portal V21 Update 1, **standard S7-PLCSIM V21** and WinCC Unified PC Runtime V21 Update 1.
+- Twenty-one curated operator-provided images with SHA-256 evidence manifest.
 
-See [v1.2 validation](docs/V1_2_VALIDATION.md), [architecture](docs/V1_2_ARCHITECTURE.md) and [evidence/release checks](docs/V1_2_EVIDENCE_AND_RELEASE.md).
+## Observed test highlights
 
-## Limits
-Robot and CNC are simulated PLC FBs, not physical hardware. No industrial safety acceptance, plant commissioning or formal FAT/SAT is claimed. The supplied final `.zap21` engineering archive was inspected for basic metadata but has not been independently restored or compiled. Public screenshot binaries and the archive are not committed in this draft PR.
+| Test | Outcome |
+|---|---|
+| New automatic target-three batch | Cumulative good **3 → 6**; batch **0 → 3**; TargetReached TRUE |
+| Stop After Cycle, target ten | Cumulative good **6 → 7**, batch **1/10**, AutoRunning FALSE |
+| Injected simulated CNC fault | CNC fault **106**, cell error **402**, supervisor StateOut **900** |
+| Operator reset/recovery | Codes cleared; Ready TRUE; good parts stayed 7; rejected parts 1 |
+| Single manual cycle | Good parts **7 → 8**, START CYCLE blue → green → blue |
+
+[Full test matrix](docs/validation/V1_2_VALIDATION.md) · [HMI screenshots](hmi/README.md) · [Architecture](docs/architecture/V1_2_ARCHITECTURE.md)
+
+## Reproducibility and boundaries
+
+The supplied final `.zap21` project was checked for ZIP structure and Siemens version metadata but **was not independently restored or compiled**. Human-readable `v1.1` combined SCL is available; **the authoritative final v1.2 external SCL/DB/UDT export is not yet committed**. A reviewed TIA archive is not included as a public release asset.
+
+The virtual robot and CNC do not demonstrate safety-rated field interlocks, machinery guarding or industrial commissioning. `RobotClear` is a simulation-only permissive. No Siemens endorsement is implied.

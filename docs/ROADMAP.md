@@ -1,22 +1,24 @@
-# Roadmap
+# Development roadmap
 
-## v1.0.0 — Released 11 Nov 2026
-- Single-cycle robotic CNC simulation; robot/CNC coordination, watch-table fault testing and one-page WinCC Unified overview.
+## v1.0.0 — Published baseline (November 2026)
+- Simulated robot/CNC state machines, controller handshake, single-cycle cell supervisor and basic Unified monitoring.
 
-## v1.1 — Implemented and simulation-tested; source export/release checks pending
-- Auto mode, production target, continuous run, target stopping, Stop After Cycle.
-- Scheduled machining fault 106 on chosen attempt; controlled halt and rejected-part scrap recovery.
-- Explicit restart of interrupted batch without re-counting good parts.
-- Two WinCC Unified pages; live automatic batch progress and status.
-- Final source export and archive review; dedicated HMI START event test remain.
+## v1.1 — Historical development milestone (November 2026)
+- Automatic batching and configurable target, Stop After Cycle, deterministic machining fault 106 and scrap recovery.
+- Two-screen WinCC Unified HMI and documented test evidence. Combined v1.1 SCL export present but the final tested v1.2 source equivalence has not been checked.
 
-## v1.2 — Reliability and operator command hardening (proposed)
-- PLC acknowledged command requests; robust HMI START and STOP handshake and communications-quality handling.
-- Clearly indicated Auto/Manual state and denied-action reasons; PLC-side permission interlocks.
-- Better attempt numbering with failed attempts tracked separately; bounded retries and raw-part inventory.
-- Additional robot execution/acceptance fault scenario regression tests.
+## v1.2.0 — Software simulation milestone (8 December 2026)
+- Four-screen WinCC Unified interface including robot status and CNC diagnostics.
+- Local standard S7-PLCSIM V21 / WinCC Unified PC Runtime V21 Update 1.
+- Manual Start Busy visual feedback, automatic target runs, controlled stop, machining fault 106 → cell 402 and operator reset/recovery verified.
+- Twenty-one curated test screenshots and checksum manifest committed.
+- **Open provenance gates:** final v1.2 source export, independent archive restore/compile, archive distribution review.
 
-## v2.0 — Robot HMI and simulated SCADA (proposed)
-- Robot and CNC diagnostics, active job / robot status, door and chuck visualization.
-- Alarm history, acknowledgments, trend archives, cycle time, production KPIs and appropriate operator roles.
-- Physical machine-safety interface remains outside simulation scope.
+## v1.3 — Proposed engineering-hardening work
+- PLC-acknowledged HMI requests, communication-quality handling and meaningful denied-command feedback.
+- Improved simulation inventory, fault attempt accounting, logs, alarm history and automated tests.
+- Automated robot-clear model for simulation, with explicit isolation from any safety-rated permits.
+- Full source export and clean restore/rebuild verification.
+
+## Future physical integration (outside current scope)
+- Hardware PLC/robot/CNC I/O design, safe machine interfacing, protective functions, hazard assessment, FAT/SAT and independent safety validation.
