@@ -1,6 +1,6 @@
 # v1.2 curated simulation evidence
 
-**Status:** 21 curated, original operator-supplied screenshots packaged for upload. **The image files are not yet committed to this branch.** This index documents filenames and avoids broken links before binary upload.
+**Status:** All 21 curated, operator-supplied simulation screenshots and the SHA-256 manifest are committed under `assets/v1.2/`.
 
 ## HMI screens
 
@@ -43,11 +43,8 @@ The following files belong in `assets/v1.2/validation/`:
 - Earlier complete evidence archive: 242 originals. **Not recommended for publication** without separate review; it includes troubleshooting/session screenshots.
 - The authoritative Siemens engineering archive is separate, not included in the screenshot bundle.
 
-## Publishing the screenshot evidence
+## Screenshot evidence provenance
 
-1. Download `Robotic_CNC_Cell_v1.2_Evidence_For_GitHub.zip` from the ChatGPT deliverable.
-2. Extract into the root of `feature/v1.2-hmi-validation`; it includes `assets/v1.2/hmi/`, `assets/v1.2/validation/` and `assets/v1.2/EVIDENCE_MANIFEST.csv`.
-3. Check all screenshots for sensitive data. Commit the reviewed images and manifest to the feature branch.
-4. Update this index to actual image links and verify the rendering in the pull request before merging.
+All 21 curated image binaries and `EVIDENCE_MANIFEST.csv` are stored in the repository. Review screenshots for private details before promoting any future release. The raw 242-image troubleshooting archive remains excluded.
 
 **Limitations:** Screenshots support observed software simulation states, not field wiring, safety compliance, real machine operation or measured cycle-time performance.
