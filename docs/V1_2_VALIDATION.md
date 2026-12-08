@@ -3,7 +3,7 @@
 **Date:** 2026-12-08  
 **System:** Robotic CNC Machine Tending Cell — S7-1500 (CPU 1516-3 PN/DP)  
 **Environment:** TIA Portal V21 Update 1; S7-PLCSIM V21 (standard, local); WinCC Unified Engineering and PC Runtime V21 Update 1; local Windows workstation (operating-system compatibility has not been independently verified).  
-**Evidence:** operator-provided Runtime and PLC watch-table screenshots in the accompanying evidence package; a 21-image curated, checksum-indexed upload package has been prepared; image binaries are **not yet committed to this branch**.
+**Evidence:** operator-provided Runtime and PLC watch-table screenshots in the accompanying evidence package; 21 original curated screenshots and an evidence checksum manifest are now committed under `assets/v1.2/`.
 
 > **Scope:** Functional software-in-the-loop simulation with robot/CNC simulated by PLC function blocks. This is **not** a FAT, SAT, commissioning record, certified safety test, or a demonstration with physical robot/CNC hardware.
 
@@ -36,7 +36,7 @@
 
 ## Release gates still open
 
-- Upload the prepared 21 reviewed screenshots to `assets/v1.2/` using the provided evidence ZIP, then verify every image link.
+- Confirm all 21 committed screenshot files render and cross-reference correctly on GitHub.
 - Add the saved authoritative v1.2 `.zap21` project archive only after checking size, license, privacy, and project portability. It is not in this PR.
 - Export actual current v1.2 SCL/DB/UDT source; preexisting baseline exports must not be relabeled as v1.2.
 - Run a clean archive restore, compile, and download on a supported Siemens Windows environment.
