@@ -1,6 +1,6 @@
 # Robotic CNC Machine Tending Cell — Siemens S7-1500
 
-**Development version:** v1.1 (12 November 2026) — simulation testing documented; **release candidate, not yet independently rebuilt from the final TIA archive**.  
+> **v1.2 update (8 December 2026):** The four-screen WinCC Unified HMI and local S7-PLCSIM V21 functional tests are documented in [v1.2 release notes](RELEASE_NOTES_v1.2.md), [validation report](docs/V1_2_VALIDATION.md), [architecture addendum](docs/V1_2_ARCHITECTURE.md) and [release checklist](docs/V1_2_EVIDENCE_AND_RELEASE.md). This is a **simulation-validated development milestone**, not a released industrial machine. Public evidence screenshots and authoritative final source/archive are still pending review/upload. The historical v1.1 details below are retained for traceability.\n\n**Development version:** v1.1 (12 November 2026) — simulation testing documented; **release candidate, not yet independently rebuilt from the final TIA archive**.  
 **Published stable baseline:** [v1.0.0](https://github.com/Prathap20/siemens-s7-1500-robotic-cnc-cell/releases/tag/v1.0.0)  
 **Tools:** TIA Portal V21 · CPU 1516-3 PN/DP · SCL · PLCSIM Advanced V8 Update 1 · WinCC Unified PC Runtime
 
