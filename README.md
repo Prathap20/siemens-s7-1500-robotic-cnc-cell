@@ -4,7 +4,7 @@
 
 [![Auf Deutsch lesen](https://img.shields.io/badge/%F0%9F%87%A9%F0%9F%87%AA-Deutsch-1f6feb?style=for-the-badge)](README.de.md)
 
-[![Release](https://img.shields.io/badge/version-v1.2.0%20candidate-blue)](RELEASE_NOTES_v1.2.md) ![Scope](https://img.shields.io/badge/scope-software%20simulation-informational) ![Hardware](https://img.shields.io/badge/physical%20cell-not%20tested-lightgrey)
+[![Release](https://img.shields.io/badge/version-v1.2.0-blue)](RELEASE_NOTES_v1.2.md) ![Scope](https://img.shields.io/badge/scope-software%20simulation-informational) ![Hardware](https://img.shields.io/badge/physical%20cell-not%20tested-lightgrey)
 
 A **software-simulated robotic CNC machine-tending cell**, developed with a Siemens S7-1500 controller and four WinCC Unified operator screens. A supervisory state machine coordinates virtual robot handling and CNC machining, tracks production, and manages controlled stopping, injected faults, and operator-initiated recovery.
 
@@ -93,7 +93,7 @@ Follow [v1.2 simulation setup](docs/setup/REPRODUCE_V1_2.md) for a bounded, best
 
 - **v1.0.0:** Published original robot/CNC simulation baseline — [release](https://github.com/Prathap20/siemens-s7-1500-robotic-cnc-cell/releases/tag/v1.0.0).
 - **v1.1:** Automatic production and two-screen HMI development milestone; earlier evidence and code preserved.
-- **v1.2.0 candidate:** Four-screen HMI and local software-simulation validation, pending final release tagging.
+- **v1.2.0:** Four-screen HMI and locally validated software simulation (not a hardware-commissioned machine).
 
 [Changelog](CHANGELOG.md) · [v1.2 release notes](RELEASE_NOTES_v1.2.md) · [Documentation index](docs/README.md) · [Roadmap](docs/ROADMAP.md)
 

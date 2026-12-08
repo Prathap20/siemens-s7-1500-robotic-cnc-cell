@@ -4,7 +4,7 @@
 
 [![Read in English](https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7-English-1f6feb?style=for-the-badge)](README.md)
 
-[![Version](https://img.shields.io/badge/Version-v1.2.0%20Kandidat-blue)](RELEASE_NOTES_v1.2.md) ![Umfang](https://img.shields.io/badge/Umfang-Softwaresimulation-informational) ![Hardware](https://img.shields.io/badge/Reale%20Anlage-nicht%20getestet-lightgrey)
+[![Version](https://img.shields.io/badge/Version-v1.2.0-blue)](RELEASE_NOTES_v1.2.md) ![Umfang](https://img.shields.io/badge/Umfang-Softwaresimulation-informational) ![Hardware](https://img.shields.io/badge/Reale%20Anlage-nicht%20getestet-lightgrey)
 
 Eine **softwarebasierte Simulation einer roboterunterstützten CNC-Maschinenbeschickungszelle** mit einer Siemens S7-1500 und vier Bedienbildern in WinCC Unified. Eine übergeordnete, zustandsbasierte Ablaufsteuerung koordiniert das virtuelle Be- und Entladen sowie die simulierte CNC-Bearbeitung. Sie erfasst Produktionszahlen und unterstützt das kontrollierte Anhalten, gezielte Fehlereinbringung und die vom Bediener ausgelöste Fehlerbehebung.
 
@@ -93,7 +93,7 @@ Die [Anleitung zur v1.2-Simulation](docs/setup/REPRODUCE_V1_2.md) enthält Vorau
 
 - **v1.0.0:** Veröffentlichter Ausgangsstand der virtuellen Roboter-/CNC-Zelle — [GitHub-Release](https://github.com/Prathap20/siemens-s7-1500-robotic-cnc-cell/releases/tag/v1.0.0).
 - **v1.1:** Entwicklungsstand mit automatischer Chargenfertigung und zwei HMI-Bildern; ältere Nachweise und Quelltexte bleiben erhalten.
-- **v1.2.0 (Release-Kandidat):** Vier HMI-Bilder und lokale funktionale Softwaresimulation; Versionskennzeichnung vor der endgültigen Veröffentlichung.
+- **v1.2.0:** Vier HMI-Bilder und funktional geprüfte lokale Softwaresimulation (keine Inbetriebnahme an einer realen Anlage).
 
 [Changelog](CHANGELOG.md) · [Versionshinweise v1.2](RELEASE_NOTES_v1.2.md) · [Dokumentationsübersicht](docs/README.md) · [Roadmap](docs/ROADMAP.md)
 
