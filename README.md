@@ -10,6 +10,20 @@ A **software-simulated robotic CNC machine-tending cell**, developed with a Siem
 
 > **Engineering scope:** The robot and CNC machine are implemented as simulation function blocks. This repository demonstrates PLC/HMI design and software functional tests; it does **not** represent a safety-rated controller, commissioned industrial machine, formal FAT/SAT, or validation of physical robot/CNC hardware.
 
+## At a glance
+
+| Engineering area | Implemented and documented |
+|---|---|
+| Cell supervision | `FB_CellController` state machine with manual/automatic sequencing, fault status and production counters |
+| Robot coordination | `FB_RobotInterface` with request/accept/busy/done/acknowledge handshake, job and sequence identifiers, and timeout detection |
+| CNC coordination | `FB_CNCController` supervises virtual door, chuck, workpiece load/unload and machining phases |
+| Automatic production | Latched good-part target, cumulative/batch counting, target completion and Stop After Cycle |
+| Fault recovery | Injected CNC fault **106**, cell error **402**, operator reset and simulated removal/accounting of a rejected part |
+| Visualization | Four WinCC Unified screens: production, automatic mode, robot diagnostics and CNC diagnostics |
+| Evidence | Local S7-PLCSIM V21 and WinCC Unified test captures, with 21 curated screenshots and checksums |
+
+**Source and test distinction:** The detailed code-level workflows below are supported by the committed **v1.1 combined SCL export**. The four-screen HMI and stated production/fault outcomes are supported by **v1.2 Runtime and watch-table screenshots**. A byte-for-byte match between the v1.1 export and the final v1.2 PLC download has **not** been established.
+
 ## HMI — four implemented screens
 
 | Production overview | Automatic production |
@@ -45,6 +59,119 @@ flowchart TB
 ```
 
 **Simulation boundary:** Robot/CNC motion is modeled in software. `DB_CNCIO.Command.RobotClear` is a **manual simulation permissive**, not a safety-rated clearance or interlock. [Architecture details](docs/architecture/V1_2_ARCHITECTURE.md) · [Signal and control notes](docs/architecture/CONTROL_AND_SIGNALS.md).
+
+### Core PLC modules
+
+| Module | Responsibility |
+|---|---|
+| `FB_CellController` | Supervises cell states, issues virtual load/unload requests, manages automatic batches, counters and recovery |
+| `FB_RobotInterface` | Converts requested jobs into a transaction-aware robot command/status handshake and detects missing/stale responses |
+| `FB_RobotSimulator` | Models simulated robot readiness, job acceptance, execution, completion and safe-position feedback |
+| `FB_CNCController` | Coordinates CNC door/chuck operations, loading/unloading, machining completion and scrap recovery |
+| `FB_CNCSimulator` | Models virtual door, chuck, workpiece and machining status, timers and selectable fault injection |
+
+The cell-level logic is separated from the simulated equipment models so supervisory transitions depend on feedback instead of assuming instant execution. The original source includes watchdogs for relevant interface and recovery waits.
+
+## Machine-tending operating sequence
+
+The following sequence is summarized from the **v1.1 SCL** (`FB_CellController` and `FB_CNCController`), not from recorded physical motion. Job **10** requests robot loading; job **20** requests robot unloading.
+
+```mermaid
+flowchart TD
+    A["IDLE / Ready"] --> B{"START edge and simulated<br/>subsystems ready?"}
+    B -->|No| X["Cell fault / rejected start"]
+    B -->|Yes| C["Start CNC controller cycle"]
+    C --> D["CNC opens door / requests loading"]
+    D --> E{"Door open, chuck released,<br/>robot ready?"}
+    E -->|No / watchdog| X
+    E -->|Yes| F["Robot job 10: load workpiece"]
+    F --> G["LoadComplete to CNC controller"]
+    G --> H["Clamp chuck, close door,<br/>simulate machining"]
+    H --> I{"Machining completed<br/>without fault?"}
+    I -->|Fault| X
+    I -->|Yes| J["Open door / release chuck"]
+    J --> K["Robot job 20: unload workpiece"]
+    K --> L["UnloadComplete / CNC Done"]
+    L --> M["Increment cumulative good counter"]
+    M --> N{"Auto mode active, target<br/>not reached, no stop?"}
+    N -->|Yes| O["Wait for next-cycle readiness"]
+    O --> C
+    N -->|No| P["Return to IDLE / Ready"]
+    X --> Q["Operator-directed recovery"]
+```
+
+This overview intentionally omits internal intermediate steps and watchdog details. The real machine would require independently designed safety interfaces and protective functions; a simulated `RobotClear` bit cannot serve as one.
+
+## Robot request and acknowledgement protocol
+
+Unlike a single unconfirmed output pulse, the committed v1.1 `FB_RobotInterface` uses transaction numbers and acknowledgment stages. It checks that `AcceptedSequenceID` equals the active `SequenceID` before advancing.
+
+```mermaid
+sequenceDiagram
+    participant CELL as FB_CellController
+    participant IF as FB_RobotInterface
+    participant ROB as FB_RobotSimulator
+    CELL->>IF: StartJob + RequestedJobID (10 or 20)
+    IF->>ROB: JobRequest + JobID + SequenceID
+    ROB-->>IF: JobAccepted + AcceptedSequenceID
+    Note over IF: Check matching transaction ID
+    IF->>ROB: Drop JobRequest / allow execution
+    ROB-->>IF: Busy
+    ROB-->>IF: JobDone + AcceptedSequenceID
+    IF->>ROB: DoneAck
+    ROB-->>IF: JobDone = FALSE
+    ROB-->>IF: Ready
+    IF-->>CELL: Done
+```
+
+**Protocol supervision:** The SCL includes separate waits and timer-based fault paths for acceptance, Busy, execution, clearing `JobDone` and return to Ready. A sequence-ID mismatch generates robot-interface error **206** in that source version. This is a **software handshake model**, not an implementation of a safety-rated robot interface or a tested vendor-specific fieldbus protocol.
+
+## Automatic production and counting
+
+The controller maintains a lifetime good-part counter independently of the current production batch:
+
+```text
+PartsCompleted = CycleCounter
+BatchGoodParts = CycleCounter - BatchStartGood
+TargetReached = (LatchedTarget > 0) AND (BatchGoodParts >= LatchedTarget)
+```
+
+At the start of a **new accepted automatic batch**, `BatchStartGood` captures the current `CycleCounter`, while `LatchedTarget` records the operator's requested quantity. Thus a later batch starts at zero batch parts without resetting lifetime production.
+
+`StopAfterCycle` latches a stop request but allows the current valid part to complete. When the target is reached, Stop After Cycle is requested, or automatic mode is turned off, automatic repetition ends and the cell returns to idle after the active cycle. The committed v1.1 source also retains `ResumePending` for explicitly restarted interrupted batches; recovery does **not** cause unattended automatic restart.
+
+## Fault handling and rejected-part recovery
+
+A test-only fault path in `FB_CNCSimulator` uses both `DB_SimControl.EnableFaultInjection` and `InjectMachiningFault` while the virtual machining state is **50**. The simulator then reports fault **106**; the cell can enter supervisor fault state **900** with error **402**.
+
+```mermaid
+flowchart TD
+    A["Virtual machining active"] --> B{"Fault injection enabled<br/>at machining state 50?"}
+    B -->|No| C["Normal cycle completion"]
+    B -->|Yes| D["CNC fault 106 / cell error 402"]
+    D --> E["Automatic sequence stops"]
+    E --> F{"Injection flags cleared<br/>and operator RESET?"}
+    F -->|No| E
+    F -->|Yes| G["CNC scrap recovery request"]
+    G --> H["Prepare accessible unload state"]
+    H --> I["Robot job 20 removes rejected part"]
+    I --> J{"CNC and robot confirm<br/>workpiece removed?"}
+    J -->|Yes| K["RejectedCounter +1; good count unchanged"]
+    K --> L["Clear error / return Ready"]
+    J -->|Fault or timeout| M["Recovery error / fault state"]
+```
+
+The SCL includes distinct recovery states **960–967**, guarded transitions, and watchdogs. A rejected part is counted only after the simulated scrap-removal sequence confirms an empty machine, rather than incorrectly incrementing the good counter. The separate ordinary-reset path handles other fault or empty-machine conditions.
+
+| Code / state | Meaning in the committed simulation design |
+|---|---|
+| CNC **106** | Injected machining failure |
+| Cell error **402** | CNC machining failure propagated to the cell |
+| Cell state **900** | Cell fault / awaiting operator intervention |
+| Cell states **960–967** | Machining-fault scrap-recovery sequence |
+| Robot-interface error **206** | Accepted sequence ID does not match the requested transaction |
+
+Only fault **106**, cell error **402**, state **900** and the resulting successful recovery were confirmed in the final v1.2 screenshot tests. The other details above describe the source-backed v1.1 implementation and **should not be interpreted as separately retested v1.2 paths**.
 
 ## Verified functional tests — 8 December 2026
 
