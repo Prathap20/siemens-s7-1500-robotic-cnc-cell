@@ -10,6 +10,20 @@ Eine **softwarebasierte Simulation einer roboterunterstützten CNC-Maschinenbesc
 
 > **Technischer Geltungsbereich:** Roboter und CNC-Maschine werden durch Simulations-Funktionsbausteine nachgebildet. Das Repository dokumentiert SPS-/HMI-Entwicklung und funktionale Tests in einer Softwareumgebung. Es stellt **weder eine sicherheitsgerichtete Steuerung noch eine in Betrieb genommene Industrieanlage** dar. Eine formale FAT/SAT-Prüfung sowie die Validierung an realer Roboter- oder CNC-Hardware wurden nicht durchgeführt.
 
+## Projekt auf einen Blick
+
+| Technischer Bereich | Umsetzung und Nachweise |
+|---|---|
+| Zellsteuerung | Zustandsautomat `FB_CellController` mit Hand-/Automatikbetrieb, Störungsmeldung und Teilezählern |
+| Roboterkoordination | `FB_RobotInterface` mit Anforderung, Annahme, Busy, JobDone und Quittierung; Auftrags- und Sequenznummern sowie Zeitüberwachung |
+| CNC-Koordination | `FB_CNCController` steuert simulierte Tür-, Spannfutter-, Be-/Entlade- und Bearbeitungsschritte |
+| Automatikfertigung | Übernommene Soll-Gutstückzahl, Gesamt-/Chargenzähler, Sollmengenabschluss und Stop After Cycle |
+| Fehlerbehandlung | Simulierter CNC-Fehler **106**, Zellfehler **402**, Bediener-Reset sowie Ausräumen und Zählen eines Schlechtteils |
+| Visualisierung | Vier WinCC-Unified-Bilder für Produktion, Automatik, Roboter und CNC-Diagnose |
+| Prüfnachweise | Lokale S7-PLCSIM-V21-/WinCC-Unified-Tests mit 21 ausgewählten Screenshots und Prüfsummen |
+
+**Unterscheidung zwischen Quelltext und Test:** Die nachfolgenden detaillierten SPS-Abläufe stützen sich auf den im Repository enthaltenen **kombinierten v1.1-SCL-Export**. Die vier HMI-Bilder und die genannten Produktions- und Fehlerergebnisse sind durch **v1.2-Runtime- und Beobachtungstabellen-Screenshots** dokumentiert. Eine vollständige Übereinstimmung des v1.1-Exports mit dem zuletzt in die simulierte SPS geladenen v1.2-Programm ist **nicht nachgewiesen**.
+
 ## HMI — vier implementierte Bedienbilder
 
 | Produktionsübersicht | Automatische Produktion |
@@ -45,6 +59,119 @@ flowchart TB
 ```
 
 **Grenze der Simulation:** Roboterbewegungen und CNC-Prozess werden ausschließlich softwareseitig modelliert. `DB_CNCIO.Command.RobotClear` ist eine **manuell gesetzte Freigabebedingung für die Simulation** und **keine sicherheitsgerichtete Freigabe oder Verriegelung**. Weitere Informationen: [Systemarchitektur](docs/architecture/V1_2_ARCHITECTURE.md) und [Steuerungs- und Signaldokumentation](docs/architecture/CONTROL_AND_SIGNALS.md).
+
+### Wesentliche SPS-Funktionsbausteine
+
+| Baustein | Aufgabe |
+|---|---|
+| `FB_CellController` | Übergeordnete Zellzustände, virtuelle Be-/Entladeaufträge, Automatikchargen, Teilezählung und Wiederherstellung |
+| `FB_RobotInterface` | Auftragsbezogener Roboter-Handshake mit Sequenznummern, Quittierung und Zeitüberwachung |
+| `FB_RobotSimulator` | Simulation der Roboterbereitschaft, Auftragsannahme, Ausführung, Fertigmeldung und sicheren Positionsrückmeldung |
+| `FB_CNCController` | CNC-Tür/Spannfutter, Be- und Entladeablauf, Bearbeitungsabschluss und Ausschussentnahme |
+| `FB_CNCSimulator` | Virtuelle Tür, Spannfutter, Werkstückpräsenz, Bearbeitungszeiten und gezielte Störungseinbringung |
+
+Die Zellsteuerung ist von den virtuellen Anlagenmodellen getrennt. Zustandsübergänge werden von Rückmeldungen abhängig gemacht, statt eine sofortige Ausführung der Befehle anzunehmen. Der historische SCL-Code enthält Zeitüberwachungen für Schnittstellen- und Wiederherstellungszustände.
+
+## Ablauf der CNC-Maschinenbeschickung
+
+Der folgende vereinfachte Ablauf basiert auf dem **v1.1-SCL-Code** (`FB_CellController` und `FB_CNCController`), nicht auf gemessenen realen Roboterbewegungen. Roboterauftrag **10** steht für Beladen, Auftrag **20** für Entladen.
+
+```mermaid
+flowchart TD
+    A["IDLE / Bereit"] --> B{"Startflanke und virtuelle<br/>Teilsysteme bereit?"}
+    B -->|Nein| X["Zellstörung / Start abgelehnt"]
+    B -->|Ja| C["CNC-Ablauf anstoßen"]
+    C --> D["CNC-Tür öffnen / Beladen anfordern"]
+    D --> E{"Tür offen, Spannfutter gelöst,<br/>Roboter bereit?"}
+    E -->|Nein / Zeitüberwachung| X
+    E -->|Ja| F["Roboterauftrag 10: Beladen"]
+    F --> G["LoadComplete an CNC-Steuerung"]
+    G --> H["Spannen, Tür schließen,<br/>Bearbeitung simulieren"]
+    H --> I{"Bearbeitung<br/>fehlerfrei abgeschlossen?"}
+    I -->|Störung| X
+    I -->|Ja| J["Tür öffnen / Spannfutter lösen"]
+    J --> K["Roboterauftrag 20: Entladen"]
+    K --> L["UnloadComplete / CNC Done"]
+    L --> M["Gesamt-Gutstückzähler erhöhen"]
+    M --> N{"Automatik aktiv, Soll nicht<br/>erreicht, kein Stopp?"}
+    N -->|Ja| O["Nächste Zyklusbereitschaft prüfen"]
+    O --> C
+    N -->|Nein| P["IDLE / Bereit"]
+    X --> Q["Bedienergeführte Wiederherstellung"]
+```
+
+Das Diagramm abstrahiert interne Zwischenzustände und Zeitüberwachungen. Eine reale Maschine benötigt gesondert ausgelegte und geprüfte Schutzeinrichtungen; das Simulationssignal `RobotClear` ist dafür nicht geeignet.
+
+## SPS–Roboter-Handshakes und Auftragsquittierung
+
+Der im Repository vorhandene v1.1-Baustein `FB_RobotInterface` verwendet eine Auftragssequenz mit Quittierung statt nur eines unbestätigten Befehlsimpulses. Vor dem Zustandswechsel wird geprüft, ob `AcceptedSequenceID` mit `SequenceID` übereinstimmt.
+
+```mermaid
+sequenceDiagram
+    participant CELL as FB_CellController
+    participant IF as FB_RobotInterface
+    participant ROB as FB_RobotSimulator
+    CELL->>IF: StartJob + RequestedJobID (10 oder 20)
+    IF->>ROB: JobRequest + JobID + SequenceID
+    ROB-->>IF: JobAccepted + AcceptedSequenceID
+    Note over IF: Sequenznummer vergleichen
+    IF->>ROB: JobRequest zurücknehmen / Ausführung freigeben
+    ROB-->>IF: Busy
+    ROB-->>IF: JobDone + AcceptedSequenceID
+    IF->>ROB: DoneAck
+    ROB-->>IF: JobDone = FALSE
+    ROB-->>IF: Ready
+    IF-->>CELL: Done
+```
+
+**Schnittstellenüberwachung:** Annahme, Busy-Rückmeldung, Ausführung, Rücknahme von `JobDone` und Wiederherstellung von Ready werden separat zeitüberwacht. Bei abweichender Quittungs-Sequenznummer sieht der v1.1-Quelltext den Roboter-Schnittstellenfehler **206** vor. Der dargestellte Handshake ist ein **Softwaremodell**, keine sicherheitsgerichtete Roboterschnittstelle und kein unabhängig geprüfter herstellerspezifischer Feldbus.
+
+## Automatische Chargenfertigung und Teilezählung
+
+Die Steuerung trennt den übergeordneten Gutstück-Gesamtzähler vom Zähler des aktuellen Produktionsauftrags:
+
+```text
+PartsCompleted = CycleCounter
+BatchGoodParts = CycleCounter - BatchStartGood
+TargetReached = (LatchedTarget > 0) AND (BatchGoodParts >= LatchedTarget)
+```
+
+Beim Start einer **neu angenommenen Automatikcharge** wird `BatchStartGood` auf den aktuellen `CycleCounter` gesetzt und `LatchedTarget` mit der vorgegebenen Sollstückzahl belegt. So beginnt der Chargenzähler wieder bei null, während der Gesamtzähler erhalten bleibt.
+
+`StopAfterCycle` fordert einen Stopp **nach Abschluss des laufenden gültigen Zyklus** an. Beim Erreichen der Sollmenge, nach Stop After Cycle oder bei Abschaltung der Automatik wird kein weiterer automatischer Zyklus eingeleitet. Der v1.1-Code enthält außerdem `ResumePending` für einen ausdrücklich neu gestarteten unterbrochenen Auftrag. Ein Fehlerreset löst **keinen unbeaufsichtigten automatischen Wiederanlauf** aus.
+
+## Fehlererkennung, Wiederherstellung und Ausschussbehandlung
+
+Im virtuellen Bearbeitungszustand **50** kann `FB_CNCSimulator` eine Störung auslösen, wenn `DB_SimControl.EnableFaultInjection` und `InjectMachiningFault` gesetzt sind. Der CNC-Simulator meldet daraufhin Fehler **106**; die Zellsteuerung meldet Fehler **402** und kann den Störzustand **900** einnehmen.
+
+```mermaid
+flowchart TD
+    A["Virtuelle CNC-Bearbeitung läuft"] --> B{"Fehlereinbringung in<br/>Bearbeitungszustand 50 aktiv?"}
+    B -->|Nein| C["Normaler Zyklusabschluss"]
+    B -->|Ja| D["CNC-Fehler 106 / Zellfehler 402"]
+    D --> E["Automatikablauf angehalten"]
+    E --> F{"Fehlerbits rückgesetzt<br/>und Bediener-RESET?"}
+    F -->|Nein| E
+    F -->|Ja| G["CNC-Ausschussentnahme anfordern"]
+    G --> H["Zustand zum Entladen herstellen"]
+    H --> I["Roboterauftrag 20: Schlechtteil entladen"]
+    I --> J{"CNC und Roboter bestätigen<br/>entferntes Werkstück?"}
+    J -->|Ja| K["Ausschusszähler +1; Gutstückzahl unverändert"]
+    K --> L["Fehler löschen / Zurück zu Bereit"]
+    J -->|Störung / Timeout| M["Wiederherstellungsfehler"]
+```
+
+Im v1.1-SCL-Code sind dafür eigene Wiederherstellungszustände **960–967** samt Übergangsbedingungen und Zeitüberwachungen vorhanden. Der Ausschusszähler wird erst nach Bestätigung der virtuellen Teileentnahme erhöht; das fehlgeschlagene Werkstück wird **nicht** als Gutteil gebucht. Für andere Störungen bzw. eine leere Maschine ist ein separater Reset-Pfad vorgesehen.
+
+| Fehler / Zustand | Bedeutung im vorhandenen Simulationsquelltext |
+|---|---|
+| CNC **106** | Eingebrachter Bearbeitungsfehler |
+| Zellfehler **402** | An die Zellsteuerung weitergemeldeter CNC-Fehler |
+| Zellzustand **900** | Zellstörung / Bedienereingriff erforderlich |
+| Zellzustände **960–967** | Wiederherstellung und Ausschussentnahme nach Bearbeitungsfehler |
+| Roboter-Schnittstellenfehler **206** | Quittierte Sequenznummer stimmt nicht mit der Anforderung überein |
+
+In den abschließenden v1.2-Screenshots wurden **106**, **402**, **900** und die anschließende erfolgreiche Wiederherstellung beobachtet. Die weiteren Details beschreiben den v1.1-SCL-Entwurf und dürfen **nicht als gesondert erneut geprüfte v1.2-Funktionen** verstanden werden.
 
 ## Verifizierte Funktionstests — 8. Dezember 2026
 
